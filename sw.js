@@ -1,5 +1,5 @@
 /* Atlas Codex service worker — offline-first cache */
-const CACHE = 'atlas-codex-v17-04';
+const CACHE = 'atlas-codex-v18';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './sigil-96.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
