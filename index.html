@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ATLAS CODEX — No Man's Sky Companion</title>
+<title>Atlas Codex — No Man’s Sky Companion</title>
+<meta name="application-name" content="Atlas Codex">
+<meta name="apple-mobile-web-app-title" content="Atlas Codex">
+<meta name="theme-color" content="#060b12">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="96x96" href="./sigil-96.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
   --bg:#060b12; --bg2:#0b1420; --card:#0e1826; --card2:#122032;
@@ -188,7 +195,32 @@ kbd{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;font
 #logDash .ddbtn{background:#060b12;border-color:rgba(255,255,255,.12);border-radius:9px;padding:9px 30px 9px 10px;width:100%}
 #ddOv{z-index:70}
 #ddOv li.sel{background:rgba(110,242,225,.08)}
+.codex-hero-subtitle {
+  max-width: 54ch;
+  line-height: 1.5;
+}
+
+.codex-hero-meta {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.codex-hero-meta b {
+  white-space: nowrap;
+}
+
+/* Match the installed window's initial canvas to the app theme. */
+@media (display-mode: standalone) {
+  html {
+    background-color: #060b12;
+  }
+}
 </style>
+
+<meta name="theme-color" content="#060b12">
+<link rel="icon" type="image/png" sizes="96x96" href="sigil-96.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
 </head>
 <body>
 <header><div class="wrap">
@@ -200,8 +232,16 @@ kbd{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;font
 <div id="viewCodex">
 
 <div class="wrap">
-<div class="hero"><h2>A traveller's catalogue, bound in starlight.</h2>
-<p><b>Codex v18 · expansions + color links · Game: Holiday 7.15.1</b> · Refreshed Nov 2026. Descriptions, base values in <b>Units (u)</b>, crafting, <b>Refiner</b> &amp; <b>Nutrient Processor</b> combinations. Tap any entry for full provenance. ★ = add to your personal expedition favourites (saved on this device). Values are base game values — wealthy systems pay more. The offline logbook for No Man\u2019s Sky: your systems, ships, catches and milestones, kept on your device and shared as text — no account, no server.</p></div>
+<div class="hero">
+  <h2>A traveller's catalogue, bound in starlight.</h2>
+  <p class="codex-hero-subtitle">
+    Your offline field guide to No Man’s Sky. Look up items and keep a log
+    of your discoveries.
+  </p>
+  <p class="codex-hero-meta">
+    <b>Atlas Codex v19.04</b> · Game data: Holiday 7.15.1
+  </p>
+</div>
 <div class="grid" id="grid"></div>
 <p class="note" style="display:none">To extend: open this file and edit the <kbd>DATABASE</kbd> array at the top of the script — each entry is self-documenting. No build step, works fully offline. Data compiled for the Holiday 7.15 era; treat values as guide, not scripture.</p>
 </div>
@@ -242,13 +282,30 @@ kbd{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;font
 <section id="viewHunt" style="display:none"><div class="wrap">
 <div class="hero" style="margin:12px 0 6px"><h2>Target acquisition.</h2>
 <p>Filters over <b>your own Survey log</b> — not a galaxy search. Pick a prey: <b>match</b> = systems already logged with it, <b>near</b> = systems close on prerequisites. <b>Disclaimer:</b> near-misses are leads, not promises — verify in-game before warping.</p></div>
-<div class="frow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-<select id="Hprey"><option value="exotic">Exotic / S-class ship</option><option value="tool">S-class multi-tool</option><option value="freighter">Capital freighter (S)</option><option value="interceptor">Sentinel interceptor</option><option value="living">Living ship / frigate</option><option value="storm">Storm crystals</option><option value="fossil">Fossil beds / exhibit</option><option value="purple">Purple / Autophage access</option><option value="wealth">Wealthy T3 trade loop</option><option value="arena">Arena champion</option></select>
-<select id="Hmode"><option value="both">Match + near</option><option value="match">Matches only</option><option value="near">Near only</option></select>
+<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="mini" id="HsessTab" style="flex:1">System / Sessions</button><button class="mini" id="HspotTab" style="flex:1">Hunt spot</button></div>
+<div id="HsessPanel" style="margin-bottom:10px">
+  <div class="frow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+    <select id="Hprey"><option value="exotic">Exotic / S-class ship</option><option value="tool">S-class multi-tool</option><option value="freighter">Capital freighter (S)</option><option value="interceptor">Sentinel interceptor</option><option value="living">Living ship / frigate</option><option value="storm">Storm crystals</option><option value="fossil">Fossil beds / exhibit</option><option value="purple">Purple / Autophage access</option><option value="wealth">Wealthy T3 trade loop</option><option value="arena">Arena champion</option></select>
+    <select id="Hmode"><option value="both">Match + near</option><option value="match">Matches only</option><option value="near">Near only</option></select>
+  </div>
+  <input id="Hcustom" placeholder="Custom prey: type anything, e.g. squid, paradise planet, gravitino… (optional)" style="flex:1;background:#0a1320;border:1px solid rgba(110,242,225,.35);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;width:100%;margin-bottom:8px">
+  <input id="Hq" placeholder="Filter: system, planet, note… (optional)" style="flex:1;background:#0a1320;border:1px solid rgba(214,178,94,.25);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;width:100%;margin-bottom:8px">
+  <div id="Hlist" style="padding-bottom:140px"></div>
 </div>
-<input id="Hcustom" placeholder="Custom prey: type anything, e.g. squid, paradise planet, gravitino… (optional)" style="flex:1;background:#0a1320;border:1px solid rgba(110,242,225,.35);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;width:100%;margin-bottom:8px">
-<input id="Hq" placeholder="Filter: system, planet, note… (optional)" style="flex:1;background:#0a1320;border:1px solid rgba(214,178,94,.25);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;width:100%;margin-bottom:8px">
-<div id="Hlist" style="padding-bottom:140px"></div>
+<div id="HspotPanel" style="display:none;margin-bottom:10px">
+  <div class="sec" style="margin-bottom:8px"><h4>📍 Hunt spot</h4>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><input id="Hspot_sys" placeholder="System" style="flex:1"><input id="Hspot_pl" placeholder="Planet" style="flex:1"></div>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><input id="Hspot_bi" placeholder="Biome" style="flex:1"><input id="Hspot_glyphs" placeholder="12-glyph address" style="flex:1"></div>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><input id="Hspot_note" placeholder="Notes" style="flex:1"></div>
+    <div class="subrow" style="display:flex;gap:6px;margin-top:8px"><button class="mini" id="HspotFromSurvey" style="flex:1">From Survey</button><button class="mini" id="HspotUseMine" style="flex:1">Use my system's glyphs</button></div>
+  </div>
+  <div class="sec" style="margin-bottom:8px"><h4>Hunt sessions</h4>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><input id="HsessTitle" placeholder="Session title" style="flex:1"><input id="HsessType" value="H" readonly style="flex:0 0 64px;text-align:center"></div>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><textarea id="HsessWave" placeholder="Wave entry: timestamp · system · venue · notes" style="flex:1;min-height:74px"></textarea></div>
+    <div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><button class="mini" id="HsessAddWave" style="flex:1">+ Add wave</button><button class="mini" id="HsessSave" style="flex:1">Save session</button><button class="mini" id="HsessExport" style="flex:1">⤓ Export</button></div>
+    <div id="HsessList"></div>
+  </div>
+</div>
 </div></section>
 <section id="viewHangar" style="display:none"><div class="wrap">
 <div style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><input id="Hq2" type="search" placeholder="Search hangar…" autocomplete="off" style="flex:1;background:#0a1320;border:1px solid rgba(214,178,94,.25);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px"><span class="pill" id="Hstats" style="font-size:11.5px;background:rgba(0,0,0,.6);border:1px solid rgba(214,178,94,.35);border-radius:999px;padding:6px 10px;white-space:nowrap">—</span></div>
@@ -292,15 +349,17 @@ kbd{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;font
 </div></section>
 <section id="viewFish" style="display:none"><div class="wrap">
 <div style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><input id="Fq" type="search" placeholder="Search catches…" autocomplete="off" style="flex:1;background:#0a1320;border:1px solid rgba(214,178,94,.25);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px"><span class="pill" id="Fstats" style="font-size:11.5px;background:rgba(0,0,0,.6);border:1px solid rgba(214,178,94,.35);border-radius:999px;padding:6px 10px;white-space:nowrap">—</span></div>
+<div class="sec" style="margin-bottom:8px"><h4>📍 Current spot</h4><div class="subrow" style="display:flex;gap:6px;margin-bottom:6px"><input id="Fspot_sys" placeholder="System" style="flex:1"><input id="Fspot_pl" placeholder="Planet" style="flex:1"></div><div class="subrow" style="display:flex;gap:6px"><input id="Fspot_bi" placeholder="Biome" style="flex:1"></div><div class="subrow" style="display:flex;gap:6px;margin-top:8px"><button class="mini" id="FspotFromSurvey" style="flex:1">From Survey</button><button class="mini" id="FsessionNew" style="flex:1">＋ New spot session</button><button class="mini" id="FsessionExport" style="flex:1">⤓ Export session</button><button class="mini" id="FstationNote" style="flex:1">💬 Station note</button></div><p class="note" id="FspotMsg" style="margin-top:4px"></p></div>
+<div id="Fcards" style="margin-bottom:8px"></div>
 <div class="frow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
 <input id="Fsp" placeholder="Species *">
 <input id="Fsy" placeholder="System *">
 <select id="Frar"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Legendary</option></select>
 <select id="Fcls"><option value="—">Class —</option><option>C</option><option>B</option><option>A</option><option>S</option></select>
-<input id="Fkg" placeholder="Size (kg)" inputmode="decimal">
-<input id="Flure" placeholder="Lure / bait">
-<input id="Fwater" placeholder="Planet / water / depth">
+<input id="Fkg" placeholder="Record size (kg — only if shown)" inputmode="decimal">
+<input id="Fwater" placeholder="Water / depth">
 <select id="Fcond"><option value="—">Conditions —</option><option>Day</option><option>Night</option><option>Storm</option><option>Day + Storm</option><option>Night + Storm</option></select>
+<input id="Flure" placeholder="Bait / lure">
 </div>
 <input id="Fnt" placeholder="Notes: exact spot, record?, cooked into…" style="margin-bottom:8px">
 <div class="fbar"><button class="btn primary" id="Fadd" style="flex:1;padding:12px;border-radius:11px;background:linear-gradient(180deg,#e8cd85,#c49c3f);color:#171106;font-weight:800;border:none;font-size:14px">+ Log catch</button><button class="btn" id="Fexport" style="flex:0 0 auto;padding:12px;border-radius:11px;border:1px solid rgba(214,178,94,.35);background:transparent;color:var(--text)">⤓</button></div>
@@ -314,12 +373,83 @@ kbd{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;font
 
 <div class="overlay" id="linkOv"><div class="sheet"><div class="sheet-head"><div class="cat">Atlas junction</div><h2 id="linkTitle"></h2><p class="note" id="linkSub" style="margin:8px 0 0"></p></div><div class="sheet-body"><div class="sec"><h4>Travel to</h4><ul id="linkList"></ul></div></div><div class="closebar"><button class="btn primary" id="linkBack">← Back to entry</button></div></div></div>
 <button id="expFloat" title="Expansion">&#9432;</button>
-<div class="overlay" id="setOv"><div class="sheet"><div class="sheet-head"><div class="cat">Traveller sigil — Codex settings</div><h2>Settings</h2></div><div class="sheet-body"><div class="sec"><h4>Traveller profile</h4><ul><li><span>Callsign (gamertag)</span><span class="q"><input id="setName" placeholder="e.g. Artemis-7" style="width:130px;background:#060b12;border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12.5px"></span></li><li><span>Avatar emoji</span><span class="q"><input id="setAvatar" placeholder="🧑‍🚀" style="width:60px;background:#060b12;border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:8px;padding:6px 8px;font-size:14px;text-align:center"></span></li><li class="linkrow" id="setProfileSave"><span>Save profile</span><span class="q">✓</span></li></ul><p class="note" id="setProfileNote" style="margin:6px 0 0"></p></div><div class="sec"><h4>Data (this device)</h4><ul><li class="linkrow" id="setExportAll"><span>Export all data (JSON)</span><span class="q">⤓</span></li><li class="linkrow" id="setClearFav"><span>Clear favourites</span><span class="q">☆</span></li><li class="linkrow" id="setClearLogs"><span>Clear survey + fishing logs</span><span class="q">🗺</span></li><li class="linkrow" id="setWipe"><span>Wipe everything (profile + data)</span><span class="q">✕</span></li><li class="linkrow" id="setReport"><span>Report a Codex issue</span><span class="q">✉</span></li></ul><p class="note">Favourites, logs, profile and settings live in this browser only. NMS server / Discoveries sync is not available — Hello Games offers no public API; any future link would need manual import.</p></div><div class="sec"><h4>Display</h4><ul><li><span>Expansions (floating button)</span><span class="q"><input type="checkbox" id="setExp"></span></li><li><span>Color coordination links</span><span class="q"><input type="checkbox" id="setCol"></span></li></ul></div><div class="sec"><h4>Group colors</h4><ul id="setGroups"></ul></div><div class="sec"><h4>Defaults</h4><ul><li class="linkrow" id="setReset"><span>Reset colors to defaults</span><span class="q">R</span></li></ul></div></div><div class="closebar"><button class="btn primary" id="setDone">Done</button></div></div></div>
-<div class="overlay" id="ddOv"><div class="sheet"><div class="sheet-head"><div class="cat">Choose</div><h2 id="ddTitle" style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:6px 0">Option</h2></div><div class="sheet-body"><div class="sec"><h4>Options</h4><ul id="ddList"></ul></div></div><div class="closebar"><button class="btn primary" id="ddClose">Done</button></div></div></div>
-<footer>ATLAS CODEX v18 — expansions + settings · Holiday 7.15 era · unofficial fan companion · <span id="footCount"></span></footer>
+<div class="overlay" id="setOv"><div class="sheet"><div class="sheet-head"><div class="cat">Traveller sigil — Codex settings</div><h2>Settings</h2></div><div class="sheet-body"><div class="sec"><h4>Traveller profile</h4><ul><li><span>Callsign (gamertag)</span><span class="q"><input id="setName" placeholder="e.g. Artemis-7" style="width:130px;background:#060b12;border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:8px;padding:6px 8px;font-size:12.5px"></span></li><li><span>Avatar emoji</span><span class="q"><input id="setAvatar" placeholder="🧑‍🚀" style="width:60px;background:#060b12;border:1px solid rgba(255,255,255,.15);color:var(--text);border-radius:8px;padding:6px 8px;font-size:14px;text-align:center"></span></li><li class="linkrow" id="setProfileSave"><span>Save profile</span><span class="q">✓</span></li></ul><p class="note" id="setProfileNote" style="margin:6px 0 0"></p></div><div class="sec">
+  <h4>Data (this device)</h4>
+  <ul>
+    <li class="linkrow" id="setExportAll">
+      <span>Export backup (JSON)</span><span class="q">⤓</span>
+    </li>
+    <li class="linkrow" id="setImportFileBtn">
+      <span>Import backup file</span><span class="q">⤒</span>
+    </li>
+    <li class="linkrow" id="setImportPasteBtn">
+      <span>Paste backup code</span><span class="q">⌘</span>
+    </li>
+    <li class="linkrow" id="setClearFav">
+      <span>Clear favourites</span><span class="q">☆</span>
+    </li>
+    <li class="linkrow" id="setClearLogs">
+      <span>Clear survey + fishing logs</span><span class="q">🗺</span>
+    </li>
+    <li class="linkrow" id="setWipe">
+      <span>Wipe everything (profile + data)</span><span class="q">✕</span>
+    </li>
+    <li class="linkrow" id="setReport">
+      <span>Report a Codex issue</span><span class="q">✉</span>
+    </li>
+  </ul>
 
+  <input type="file" id="setImportFile" accept=".json,application/json" style="display:none">
+
+  <div id="setImportWrap" style="display:none;margin-top:10px">
+    <textarea id="setImportTxt"
+      style="width:100%;background:#060b12;border:1px solid rgba(110,242,225,.3);color:var(--text);border-radius:10px;padding:10px;font-size:12px;min-height:120px;font-family:monospace"
+      placeholder='Paste a full Atlas Codex backup here'></textarea>
+    <div class="subrow" style="display:flex;gap:6px;margin-top:8px">
+      <button class="mini" id="setImportRun" style="flex:1">Import Backup</button>
+      <button class="mini" id="setImportCancel" style="flex:1">Cancel</button>
+    </div>
+    <p class="note" id="setImportMsg" style="margin-top:6px">
+      Restores a full Atlas Codex backup onto this device. This replaces current local Codex data. Share codes do not use this tool.
+    </p>
+  </div>
+
+  <p class="note">
+    Favourites, logs, profile and settings live in this browser only. NMS server / Discoveries sync is not available — Hello Games offers no public API; any future link would need manual import.
+  </p>
+<div class="sec">
+  <h4>Community sharing</h4>
+  <ul>
+    <li class="linkrow" id="setShareImportBtn">
+      <span>Import share code</span><span class="q">⌁</span>
+    </li>
+  </ul>
+
+  <div id="setShareWrap" style="display:none;margin-top:10px">
+    <textarea id="setShareTxt"
+      style="width:100%;background:#060b12;border:1px solid rgba(110,242,225,.3);color:var(--text);border-radius:10px;padding:10px;font-size:12px;min-height:110px;font-family:monospace"
+      placeholder="Paste ATLAS1.… or ATLAS2.…"></textarea>
+    <div class="subrow" style="display:flex;gap:6px;margin-top:8px">
+      <button class="mini" id="setShareRun" style="flex:1">Import Share Code</button>
+      <button class="mini" id="setShareCancel" style="flex:1">Cancel</button>
+    </div>
+    <p class="note" id="setShareMsg" style="margin-top:6px">
+      Share codes add records to this device. They do not replace your existing Codex data.
+    </p>
+  </div>
+</div>
+</div><div class="sec"><h4>Display</h4><ul><li><span>Expansions (floating button)</span><span class="q"><input type="checkbox" id="setExp"></span></li><li><span>Color coordination links</span><span class="q"><input type="checkbox" id="setCol"></span></li></ul></div><div class="sec"><h4>Group colors</h4><ul id="setGroups"></ul></div><div class="sec"><h4>Defaults</h4><ul><li class="linkrow" id="setReset"><span>Reset colors to defaults</span><span class="q">R</span></li></ul></div></div><div class="closebar"><button class="btn primary" id="setDone">Done</button></div></div></div>
+<div class="overlay" id="ddOv"><div class="sheet"><div class="sheet-head"><div class="cat">Choose</div><h2 id="ddTitle" style="font-family:Georgia,serif;font-weight:400;font-size:22px;margin:6px 0">Option</h2></div><div class="sheet-body"><div class="sec"><h4>Options</h4><ul id="ddList"></ul></div></div><div class="closebar"><button class="btn primary" id="ddClose">Done</button></div></div></div>
+<button id="toTop" title="Back to top" style="display:none;position:fixed;bottom:96px;right:16px;z-index:60;width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#e8cd85,#c49c3f);color:#171106;font-size:20px;font-weight:800;border:none;box-shadow:0 4px 16px #000">↑</button>
+<footer>
+  ATLAS CODEX v19.04 · Holiday 7.15 era · Unofficial fan companion ·
+  <span id="footCount"></span>
+</footer>
+  
 <script>
 /* Error toast: surfaces load/runtime faults visibly for offline debugging */
+var _toTop=document.getElementById("toTop");
+if(_toTop){_toTop.onclick=function(){window.scrollTo({top:0,behavior:"smooth"});};window.addEventListener("scroll",function(){var y=window.scrollY||document.documentElement.scrollTop||0;_toTop.style.display=y>600?"grid":"none";},{passive:true});}
 window.addEventListener("error",function(e){try{var m=String((e&&e.message)||"error");var d=document.getElementById("errToast");if(!d){d=document.createElement("div");d.id="errToast";d.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:999;background:#3a0d0d;color:#ffd7d7;border:1px solid #a33;border-radius:10px;padding:10px 12px;font-size:12px;font-family:monospace;white-space:pre-wrap";document.body.appendChild(d);}d.textContent="Codex fault: "+m;}catch(_){}});
 /* THUMBNAILS (optional, user-supplied):
    1) create thumbs/ next to this file
@@ -562,23 +692,23 @@ const DATABASE = [
 {id:"corv_mod",n:"Corvette Modules (all families + Tractor Beam)",c:"Crafted",v:0,e:"🛸",d:"Cross-ref to Drydock: Cockpits, Habs, Landing Gear, Access, Thrusters, Weapons, Shields, Reactors, Wings/Stabilisers, Plating, Hull Connectors, Hull Attachments, Interior Walls, Accessways, Build Mats, Colours — plus the Cosmos Tractor Beam utility part for salvage. See Corvette Drydock app for 3D dreaming.",src:"Buy / trade / dig / pirates / derelicts / Nexus / expeditions / Workshop (Tractor Beam)",craft:[],refine:[],use:["Build Corvettes (max 100 parts placed)"]},
 {id:"exp_rewards",n:"Expedition Exclusives",c:"Unique",v:0,e:"🎖️",d:"Time-limited: Void Egg (Living Ship), Dream Aerial (Cursed), Basilisk Crown + Living Stone set + Skeletal Companion (Relics 18), Corvette modules (19–20). Reruns return via Nexus Quicksilver — plus Holiday 2026 redux schedule: Aquarius Nov 25–Dec 9, Remnant Dec 9–23, Our Journey Continues Dec 23–Jan 6, Swarm Jan 6–20 (streamlined).",src:"Expeditions / Quicksilver",craft:[],refine:[]},
 // ==== COMPANIONS + EGG SEQUENCER + HOLO-ARENA (v7) ====
-{id:"comp_adopt",n:"Adopt a Companion",c:"Curiosities",v:0,e:"🐾",d:"Feed fauna Creature Pellets (2 per task): 30s follow-bond, then adopt. Trust starts 0.6 (0.7 hatched), rises with feeding/care. Mechanical fauna take Ion Batteries → Chewy Wires (1–10 Nanites each).",src:"Any planet (feed by family diet); Anomaly registry",craft:[],refine:[],use:["Summon (3–20m), ride, mine, scan, fight"]},
-{id:"comp_egg",n:"Companion Egg",c:"Cooking",v:0,e:"🥚",d:"Your companion lays 24h after adoption/hatch (5–10s lay). Incubate or sequence it. Hatched trust 0.7 — higher than adopted.",src:"Companion lays on-planet",craft:[],refine:[],cook:"Hatch, or Egg Sequencer → custom child"},
-{id:"seq_machine",n:"Egg Sequencer (Anomaly)",c:"Crafted",v:0,e:"🧬",d:"Genetic remix bench: egg + 4 slots. Growth Hormone = size; Gene Splitter = anatomy; Dye Injector = colour; Neural Calibrator = personality. 5s per modification, up to 999 items per slot. Rarer items = stronger dose (100%, Splitter to 150%).",src:"Space Anomaly",craft:[],refine:[],use:["Remix eggs → hatch custom companions"]},
-{id:"seq_growth",n:"Growth Hormone (size)",c:"Crafted",v:0,e:"📏",d:"Size slider. SMALL = boosted agility (first strike + dodge). LARGE/XL = boosted health (absorb damage). MED = average. Small creatures dodge and move first; large ones survive. Scale words: small / average / large / very large.",src:"Sequencer slot 1 (any dosed items)",craft:[],refine:[],use:["Tune agility vs health"]},
-{id:"seq_splitter",n:"Gene Splitter (anatomy)",c:"Crafted",v:0,e:"🦴",d:"Swaps appendages, heads, minor parts, patterns. Outcome always Unstable — overdose for wild swings (can echo grandparent forms or rare variants). Material type barely matters; percentage does. Fiends: fixed colour/accessories.",src:"Sequencer slot 2",craft:[],refine:[],use:["Reshape the body plan"]},
-{id:"seq_dye",n:"Dye Injector (colour)",c:"Crafted",v:0,e:"🎨",d:"Recolours hide/patterns. Pair with Splitter for full visual remakes. 29 accessories roll separately (up to 100% change with 4x modifier).",src:"Sequencer slot 3",craft:[],refine:[],use:["Recolour + accessories"]},
-{id:"seq_neural_help",n:"Neural Calibrator: Helpfulness",c:"Crafted",v:0,e:"🤝",d:"RAISE (+): Ferrite Dust, Pure / Magnetised Ferrite, Silicate Powder, Oxygen, Carbon, Condensed Carbon. LOWER (−): Chromatic Metal, Lubricant, Faecium. Helpful pets mine, scan and find for you.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],cook:"Dose to 100% (×2.5 substance modifier)"},
-{id:"seq_neural_aggr",n:"Neural Calibrator: Aggression",c:"Crafted",v:0,e:"😡",d:"RAISE (+): Mordite, Salt, Pugneum, Sac Venom, Larval Core, Hadal Core. LOWER (−): Nipnip Buds, GekNip, Creature Pellets. Words: aggressive / gentle. Aggression gates Attack chains.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],use:["War-pet vs gentle pet"]},
-{id:"seq_neural_ind",n:"Neural Calibrator: Independence",c:"Crafted",v:0,e:"🦅",d:"RAISE (+): Di-hydrogen, Launch Fuel, Di-hydrogen Jelly. LOWER (−): Sodium, Sodium Nitrate. Words: independent-minded / devoted / playful / industrious scale exploration weight.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],use:["Explorer vs follower"]},
-{id:"retro_pellet",n:"Retroviral Pellet",c:"Cooking",v:0,e:"💊",d:"Gene-treat laced with retroviruses. Feed to a tamed companion to instantly unlock part of its battle potential — the fast track before arena grinding.",src:"Craft / sequence",craft:[],refine:[],cook:"Feed → unlock genetic potential"},
-{id:"gene_agility",n:"Battle Gene: Agility",c:"Curiosities",v:0,e:"💨",d:"Each mutation level unlocks one gene edit. Agility = dodge chance + who moves first (higher agility strikes first). Small frames start gifted.",src:"Holo-Arena battles → mutate → edit",craft:[],refine:[],use:["+dodge, +first strike" ]},
-{id:"gene_health",n:"Battle Gene: Health",c:"Curiosities",v:0,e:"❤️",d:"Mutation-level edits raise max health and survival. Large frames start gifted; S-class scales hardest (Combat 70 / Agility 30 / Health 325 per upgrade point).",src:"Arena battles → mutate → edit",craft:[],refine:[]},
-{id:"gene_combat",n:"Battle Gene: Combat",c:"Curiosities",v:0,e:"⚔️",d:"Raises ability power: damage, healing strength, buff duration and more. The reason to keep and train ONE companion instead of swapping for better base models.",src:"Arena battles → mutate → edit",craft:[],refine:[],use:["+damage / heal / buffs"]},
-{id:"arena",n:"Holo-Arena / Xeno Arena",c:"Unique",v:0,e:"🏟️",d:"The Star-Wars-dejarik of NMS: companion holo-battles. Modes: PvP Standard, Nexus PvE (Hard), Planet (Medium), System (Easy), System Champion (Hard), Outpost (Easy), Settlement / Large Building (Medium), Pirates (Medium), plus Dice Game. Battles slowly mutate winners; agility decides first move; size decides dodge vs tank.",src:"Arena terminals (Anomaly / outposts / settlements)",craft:[],refine:[],use:["XP, mutation, glory"]},
-{id:"move_pool",n:"Move Pool",c:"Curiosities",v:0,e:"🌀",d:"Battle actions: strikes, heals, buffs, debuffs. Reach max genetic potential and further edits reroll the MOVE list instead of stats — the endgame is a perfect kit, not just big numbers.",src:"Max-potential companions",craft:[],refine:[],use:["Custom battle kit"]},
-{id:"train_loop",n:"Training Loop (keep ONE pet)",c:"Curiosities",v:0,e:"🏋️",d:"1 Battle → 2 Mutate → 3 Gene-edit (Agility/Health/Combat) → 4 Max potential → 5 Reroll moves. Feed Retroviral Pellets to jump-start. Small = dodge/first, large = survive — pick a frame, then out-train genetics.",src:"Arena + Sequencer",craft:[],refine:[],use:["Champion teams"]},
-{id:"trust",n:"Trust & Bonding",c:"Curiosities",v:0,e:"💛",d:"Feed, pet, adventure: trust ticks daily (+0.05/step, min 0.2). High-trust pets explore, mine, scan, find buildings and hazards for you (27 behaviours; Helpfulness/Independence gate them). Hungry + Lonely moods throttle work — keep them fed.",src:"Care daily",craft:[],refine:[],use:["Unlocks resource behaviours"]},
+{id:"comp_adopt",n:"Adopt a Companion",c:"Curiosities",cf:"v",v:0,e:"🐾",d:"Feed fauna 1 Creature Pellet per feed: 30s follow-bond, then adopt into a free slot (2 free, up to 30 total via Nanites). Trust starts 0.6 (0.7 hatched), rises with feeding/care. Mechanical fauna take 1 Ion Battery instead → Chewy Wires (1–10 Nanites each).",src:"Any planet (feed by family diet); Anomaly registry",craft:[],refine:[],use:["Summon (3–20m), ride, mine, scan, fight"]},
+{id:"comp_egg",n:"Companion Egg",c:"Cooking",cf:"v",v:0,e:"🥚",d:"Your companion lays 24h after adoption/hatch (5–10s lay). Incubate or sequence it. Hatched trust 0.7 — higher than adopted.",src:"Companion lays on-planet",craft:[],refine:[],cook:"Hatch, or Egg Sequencer → custom child"},
+{id:"seq_machine",n:"Egg Sequencer (Anomaly)",c:"Crafted",cf:"v",v:0,e:"🧬",d:"Genetic remix bench: egg + 4 slots. Growth Hormone = size; Gene Splitter = anatomy; Dye Injector = colour; Neural Calibrator = personality. 5s per modification, up to 999 items per slot. Rarer items = stronger dose (100%, Splitter to 150%).",src:"Space Anomaly",craft:[],refine:[],use:["Remix eggs → hatch custom companions"]},
+{id:"seq_growth",n:"Growth Hormone (size)",c:"Crafted",cf:"c",v:0,e:"📏",d:"Size slider. SMALL = boosted agility (first strike + dodge). LARGE/XL = boosted health (absorb damage). MED = average. Small creatures dodge and move first; large ones survive. Scale words: small / average / large / very large.",src:"Sequencer slot 1 (any dosed items)",craft:[],refine:[],use:["Tune agility vs health"]},
+{id:"seq_splitter",n:"Gene Splitter (anatomy)",c:"Crafted",cf:"v",v:0,e:"🦴",d:"Swaps appendages, heads, minor parts, patterns. Outcome always Unstable — overdose for wild swings (can echo grandparent forms or rare variants). Material type barely matters; percentage does. Fiends: fixed colour/accessories.",src:"Sequencer slot 2",craft:[],refine:[],use:["Reshape the body plan"]},
+{id:"seq_dye",n:"Dye Injector (colour)",c:"Crafted",cf:"v",v:0,e:"🎨",d:"Recolours hide/patterns. Pair with Splitter for full visual remakes. 29 accessories roll separately (up to 100% change with 4x modifier).",src:"Sequencer slot 3",craft:[],refine:[],use:["Recolour + accessories"]},
+{id:"seq_neural_help",n:"Neural Calibrator: Helpfulness",c:"Crafted",cf:"c",v:0,e:"🤝",d:"RAISE (+): Ferrite Dust, Pure / Magnetised Ferrite, Silicate Powder, Oxygen, Carbon, Condensed Carbon. LOWER (−): Chromatic Metal, Lubricant, Faecium. Helpful pets mine, scan and find for you.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],cook:"Dose to 100% (×2.5 substance modifier)"},
+{id:"seq_neural_aggr",n:"Neural Calibrator: Aggression",c:"Crafted",cf:"c",v:0,e:"😡",d:"RAISE (+): Mordite, Salt, Pugneum, Sac Venom, Larval Core, Hadal Core. LOWER (−): Nipnip Buds, GekNip, Creature Pellets. Words: aggressive / gentle. Aggression gates Attack chains.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],use:["War-pet vs gentle pet"]},
+{id:"seq_neural_ind",n:"Neural Calibrator: Independence",c:"Crafted",cf:"c",v:0,e:"🦅",d:"RAISE (+): Di-hydrogen, Launch Fuel, Di-hydrogen Jelly. LOWER (−): Sodium, Sodium Nitrate. Words: independent-minded / devoted / playful / industrious scale exploration weight.",src:"Sequencer slot 4 (trait pick)",craft:[],refine:[],use:["Explorer vs follower"]},
+{id:"retro_pellet",n:"Retroviral Pellet",c:"Cooking",cf:"c",v:0,e:"💊",d:"Gene-treat laced with retroviruses. Feed to a tamed companion to instantly unlock part of its battle potential — the fast track before arena grinding.",src:"Craft / sequence",craft:[],refine:[],cook:"Feed → unlock genetic potential"},
+{id:"gene_agility",n:"Battle Gene: Agility",c:"Curiosities",cf:"c",v:0,e:"💨",d:"Each mutation level unlocks one gene edit. Agility = dodge chance + who moves first (higher agility strikes first). Small frames start gifted.",src:"Holo-Arena battles → mutate → edit",craft:[],refine:[],use:["+dodge, +first strike" ]},
+{id:"gene_health",n:"Battle Gene: Health",c:"Curiosities",cf:"v",v:0,e:"❤️",d:"Mutation-level edits raise max health and survival. Large frames start gifted; S-class scales hardest (Combat 70 / Agility 30 / Health 325 per upgrade point).",src:"Arena battles → mutate → edit",craft:[],refine:[]},
+{id:"gene_combat",n:"Battle Gene: Combat",c:"Curiosities",cf:"c",v:0,e:"⚔️",d:"Raises ability power: damage, healing strength, buff duration and more. The reason to keep and train ONE companion instead of swapping for better base models.",src:"Arena battles → mutate → edit",craft:[],refine:[],use:["+damage / heal / buffs"]},
+{id:"arena",n:"Holo-Arena / Xeno Arena",c:"Unique",cf:"v",v:0,e:"🏟️",d:"The Star-Wars-dejarik of NMS: companion holo-battles. Modes: PvP Standard, Nexus PvE (Hard), Planet (Medium), System (Easy), System Champion (Hard), Outpost (Easy), Settlement / Large Building (Medium), Pirates (Medium), plus Dice Game. Battles slowly mutate winners; agility decides first move; size decides dodge vs tank.",src:"Arena terminals (Anomaly / outposts / settlements)",craft:[],refine:[],use:["XP, mutation, glory"]},
+{id:"move_pool",n:"Move Pool",c:"Curiosities",cf:"v",v:0,e:"🌀",d:"Battle actions: strikes, heals, buffs, debuffs. Reach max genetic potential and further edits reroll the MOVE list instead of stats — the endgame is a perfect kit, not just big numbers.",src:"Max-potential companions",craft:[],refine:[],use:["Custom battle kit"]},
+{id:"train_loop",n:"Training Loop (keep ONE pet)",c:"Curiosities",cf:"v",v:0,e:"🏋️",d:"1 Battle → 2 Mutate → 3 Gene-edit (Agility/Health/Combat) → 4 Max potential → 5 Reroll moves. Feed Retroviral Pellets to jump-start. Small = dodge/first, large = survive — pick a frame, then out-train genetics.",src:"Arena + Sequencer",craft:[],refine:[],use:["Champion teams"]},
+{id:"trust",n:"Trust & Bonding",c:"Curiosities",cf:"c",v:0,e:"💛",d:"Feed, pet, adventure: trust ticks daily (+0.05/step, min 0.2). High-trust pets explore, mine, scan, find buildings and hazards for you (27 behaviours; Helpfulness/Independence gate them). Hungry + Lonely moods throttle work — keep them fed.",src:"Care daily",craft:[],refine:[],use:["Unlocks resource behaviours"]},
 // ==== TRADE SPECIFICS (v10) — 7 economies, 35 tiered goods, 2 routes ====
 {id:"cur_fasc",n:"Fascination Bead",c:"Curiosities",v:20000,e:"🔮",d:"Korvax curiosity: a prayer made solid. Found in green cases, monoliths and ruins.",src:"Ruins, monoliths, green cases",craft:[],refine:[]},
 {id:"cur_grahgrah",n:"Grahgrah",c:"Curiosities",v:20000,e:"🫧",d:"Vy'keen curiosity: war-spit sacrament. Same green-case circuit as its cousins.",src:"Ruins, monoliths, green cases",craft:[],refine:[]},
@@ -728,7 +858,7 @@ function render(){
   if(!list.length){grid.innerHTML=`<div class="empty">No relics match.<br><br>Try “carbon”, “stasis” or “egg”.</div>`;return;}
   list.forEach(it=>{
     const d=document.createElement("div");d.className="card";
-    d.innerHTML=`<button class="favbtn">${FAV.has(it.id)?"★":"☆"}</button>${it.img?`<img class="thumb" loading="lazy" src="${it.img}" alt="">`:`<div class="ico">${it.e}</div>`}<div class="cat">${it.c}${gdot(it)}</div><h3>${it.n}</h3><div class="desc">${it.d}</div><div class="val">◈ ${val(it)}</div>`;
+    d.innerHTML=`<button class="favbtn">${FAV.has(it.id)?"★":"☆"}</button>${it.img?`<img class="thumb" loading="lazy" src="${it.img}" alt="">`:`<div class="ico">${it.e}</div>`}<div class="cat">${it.c}${gdot(it)}${confDot(it)}</div><h3>${it.n}</h3><div class="desc">${it.d}</div><div class="val">◈ ${val(it)}</div>`;
     d.querySelector(".favbtn").onclick=(e)=>{e.stopPropagation();FAV.has(it.id)?FAV.delete(it.id):FAV.add(it.id);saveFav();renderChips();render();};
     d.onclick=()=>openModal(it);
     grid.appendChild(d);
@@ -740,9 +870,56 @@ function gcol(k){return (SET.gc&&SET.gc[k])||(GC0[k]?GC0[k][1]:"#9aa7b8")}
 function gname(k){return GC0[k]?GC0[k][0]:k}
 function gdot(it){const k=SG[it.id];if(!k||!SET.col)return "";return `<span class="gdot" title="${gname(k)}" style="background:${gcol(k)}"></span>`}
 function gTag(it){const k=SG[it.id];if(!k||!SET.col)return "";return `<span class="pill" style="border-color:${gcol(k)}">${gname(k)}</span>`}
+const CONF={v:["🔬 verified","#6ef2e1"],c:["🧪 consensus","#e8cd85"],q:["❓ needs check","#ff9a5a"]};
+function confOf(it){return (it.cf==="v"||it.cf==="c"||it.cf==="q")?it.cf:"q";}
+function confTag(it){const c=CONF[confOf(it)];return `<span class="pill" style="border-color:${c[1]}" title="Source confidence">${c[0]}</span>`}
+function confDot(it){const c=CONF[confOf(it)];return `<span class="gdot" title="${c[0]}" style="background:${c[1]}"></span>`}
 function xText(it){return SX[it.id]?SX[it.id]:'';}
 function saveSet(){localStorage.setItem("codex-set",JSON.stringify(SET))}
 function openSettings(){document.getElementById("setExp").checked=!!SET.exp;document.getElementById("setCol").checked=!!SET.col;renderSetGroups();document.getElementById("setOv").classList.add("open");}
+/* \/ May be in wrong place... */ 
+function setShareMsg(msg, ok){
+  var el = document.getElementById("setShareMsg");
+  if(!el) return;
+  el.textContent = msg || "";
+  el.style.color = ok ? "var(--teal)" : "";
+}
+
+function openShareImport(){
+  var wrap = document.getElementById("setShareWrap");
+  var txt = document.getElementById("setShareTxt");
+  if(wrap) wrap.style.display = "";
+  if(txt) txt.value = "";
+  setShareMsg("Share codes add records to this device. They do not replace your existing Codex data.", false);
+  if(txt) txt.focus();
+}
+
+function closeShareImport(){
+  var wrap = document.getElementById("setShareWrap");
+  var txt = document.getElementById("setShareTxt");
+  if(wrap) wrap.style.display = "none";
+  if(txt) txt.value = "";
+}
+
+var _ssb = document.getElementById("setShareImportBtn");
+if(_ssb) _ssb.onclick = openShareImport;
+
+var _ssc = document.getElementById("setShareCancel");
+if(_ssc) _ssc.onclick = closeShareImport;
+
+var _ssr = document.getElementById("setShareRun");
+if(_ssr) _ssr.onclick = function(){
+  var txt = document.getElementById("setShareTxt");
+  importShareCodeText(txt ? txt.value : "", {
+    closeSurveyOverlay: false,
+    onError: function(msg){ setShareMsg(msg, false); },
+    onSuccess: function(){
+      setShareMsg("Share code imported.", true);
+      closeShareImport();
+    }
+  });
+};
+/* ^ May be in wrong place... */
 function renderSetGroups(){const U=document.getElementById("setGroups");U.innerHTML="";Object.keys(GC0).forEach(k=>{const li=document.createElement("li");li.innerHTML=`<span><span class="gdot" style="background:${gcol(k)}"></span> ${GC0[k][0]}</span>`;const w=document.createElement("span");w.className="q";const c=document.createElement("input");c.type="color";c.value=gcol(k);c.oninput=()=>{SET.gc=SET.gc||{};SET.gc[k]=c.value;saveSet();render();li.querySelector(".gdot").style.background=c.value};w.appendChild(c);li.appendChild(w);U.appendChild(li)});}
 function sec(title,rows,link){if(!rows||!rows.length)return "";return `<div class="sec"><h4>${title}</h4><ul>${rows.map(r=>{const t=String(r[0]).replace(/"/g,"&quot;");return `<li${link?` class="linkrow" data-s="${t}" data-m="${link}"`:""}><span>${r[0]}</span><span class="q">${r[1]||""}</span></li>`}).join("")}</ul></div>`;}
 function openModal(it){
@@ -750,7 +927,7 @@ function openModal(it){
   document.getElementById("mCat").textContent=it.c+" — Codex Entry";
   document.getElementById("mName").innerHTML=(it.img?`<img class="bigthumb" src="${it.img}" alt="">`:"")+it.e+" "+it.n;
   document.getElementById("mDesc").textContent=it.d;
-  document.getElementById("mMeta").innerHTML=`<div class="pill u">◈ ${val(it)} base</div><div class="pill">⬡ ${it.src||"Unknown provenance"}</div><div class="pill">${FAV.has(it.id)?"★ Favourited":"☆ Not favourited"}</div>${gTag(it)}`;
+  document.getElementById("mMeta").innerHTML=`<div class="pill u">◈ ${val(it)} base</div><div class="pill">⬡ ${it.src||"Unknown provenance"}</div><div class="pill">${FAV.has(it.id)?"★ Favourited":"☆ Not favourited"}</div>${gTag(it)}${confTag(it)}`;
   let h="";
   h+=sec("Crafting recipe",(it.craft||[]).map(x=>[x.n,"× "+x.q]),"go");
   h+=sec("Refiner / Processor",(it.refine||[]).map(r=>[r.i,r.o]));
@@ -781,12 +958,240 @@ const _ps=document.getElementById("setProfileSave");
 if(_ps)_ps.onclick=()=>{try{localStorage.setItem("codex-profile",JSON.stringify({name:_pn? _pn.value.trim():"",avatar:_pa?_pa.value.trim():"🧑‍🚀"}));if(_pnote)_pnote.textContent="Saved on this device.";}catch(e){if(_pnote)_pnote.textContent="Could not save.";}};
 const arm=(id,fn)=>{const el=document.getElementById(id);if(!el)return;el.onclick=()=>{if(el.dataset.arm){try{fn();}finally{el.dataset.arm="";el.querySelector(".q").textContent=el.dataset.q0||"";}}else{el.dataset.arm="1";el.dataset.q0=el.querySelector(".q").textContent;el.querySelector(".q").textContent="Sure?";setTimeout(()=>{if(el.isConnected){el.dataset.arm="";el.querySelector(".q").textContent=el.dataset.q0||"";}},3500);}};};
 arm("setClearFav",()=>{try{localStorage.removeItem("atlas_fav");FAV=new Set();renderChips();render();}catch(e){}});
-arm("setClearLogs",()=>{try{localStorage.removeItem("voyager-log");localStorage.removeItem("voyager-fish");localStorage.removeItem("voyager-hangar");DB=[];FDB=[];HGDB=[];save();Fsave();HGsave();LrenderChips();Lrender();Frender();HGrender();}catch(e){}});
-arm("setWipe",()=>{try{["atlas_fav","voyager-log","voyager-fish","voyager-hangar","codex-profile","codex-set"].forEach(k=>localStorage.removeItem(k));location.reload();}catch(e){}});
+arm("setClearLogs",()=>{
+  try{
+    localStorage.removeItem("voyager-log");
+    localStorage.removeItem("voyager-fish");
+    localStorage.removeItem("voyager-fsess");
+    localStorage.removeItem("voyager-hangar");
+    localStorage.removeItem("voyager-mile");
+
+    DB = [];
+    FDB = [];
+    Fsess = null;
+    HGDB = [];
+    MDB = [];
+
+    save();
+    Fsave();
+    HGsave();
+    Msave();
+
+    LrenderChips();
+    Lrender();
+    Frender();
+    FsessionRender();
+    HGrender();
+    Mrender();
+    Mstats();
+  }catch(e){}
+});
+arm("setWipe",()=>{
+  try{
+    [
+      "atlas_fav",
+      "voyager-log",
+      "voyager-fish",
+      "voyager-fsess",
+      "voyager-hangar",
+      "voyager-mile",
+      "codex-profile",
+      "codex-set"
+    ].forEach(k=>localStorage.removeItem(k));
+    location.reload();
+  }catch(e){}
+});
 const _rp=document.getElementById("setReport");
-if(_rp)_rp.onclick=()=>{try{const subj=encodeURIComponent("Atlas Codex issue (v18)");const body=encodeURIComponent("Codex version: v18\nGame version: Holiday 7.15.1\nEntry / screen:\nWhat is wrong:\nExpected:\n");location.href="mailto:atlascodex.reports@gmail.com?subject="+subj+"&body="+body;}catch(e){}};
+if(_rp)_rp.onclick=()=>{try{
+const subj = encodeURIComponent("Atlas Codex issue (v19.04)");
+const body = encodeURIComponent(
+  "Codex version: v19.04\n" +
+  "Game version: Holiday 7.15.1\n" +
+  "Entry / screen:\n" +
+  "What is wrong:\n" +
+  "Expected:\n"
+);
+location.href="mailto:atlascodex.reports@gmail.com?subject="+subj+"&body="+body;}catch(e){}};
+function buildFullBackup(){
+  return {
+    schema: "atlas-backup-v1",
+    profile: JSON.parse(localStorage.getItem("codex-profile") || "{}"),
+    favourites: [...FAV],
+    systems: Array.isArray(DB) ? DB : [],
+    fish: Array.isArray(FDB) ? FDB : [],
+    fishSession: JSON.parse(localStorage.getItem("voyager-fsess") || "null"),
+    hangar: Array.isArray(HGDB) ? HGDB : [],
+    milestones: Array.isArray(MDB) ? MDB : [],
+    settings: JSON.parse(localStorage.getItem("codex-set") || "{}"),
+    exported: new Date().toISOString()
+  };
+}
+
 const _ex=document.getElementById("setExportAll");
-if(_ex)_ex.onclick=()=>{try{const all={profile:JSON.parse(localStorage.getItem("codex-profile")||"{}"),favourites:[...FAV],systems:DB,fish:FDB,hangar:HGDB,settings:JSON.parse(localStorage.getItem("codex-set")||"{}"),exported:new Date().toISOString()};const b=new Blob([JSON.stringify(all,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="atlas-codex-backup.json";a.click();}catch(e){}};
+if(_ex)_ex.onclick=()=>{
+  try{
+    const all = buildFullBackup();
+    const b = new Blob([JSON.stringify(all,null,1)],{type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "atlas-codex-backup.json";
+    a.click();
+  }catch(e){}
+};
+function setImportMsg(msg, ok){
+  var el = document.getElementById("setImportMsg");
+  if(!el) return;
+  el.textContent = msg || "";
+  el.style.color = ok ? "var(--teal)" : "";
+}
+
+function validateFullBackup(data){
+  if(!data || typeof data !== "object") return "Backup is empty or unreadable.";
+  if(data.schema && data.schema !== "atlas-backup-v1") return "Unsupported backup schema.";
+  if(data.fishSession != null && typeof data.fishSession !== "object") return "Invalid active fishing session.";
+  if(data.exported != null && typeof data.exported !== "string") return "Invalid export timestamp.";
+  if(data.schema && data.schema !== "atlas-backup-v1"){
+    return "Unsupported backup schema.";
+  }
+
+  if(data.favourites != null && !Array.isArray(data.favourites)) return "Invalid favourites block.";
+  if(data.systems != null && !Array.isArray(data.systems)) return "Invalid systems block.";
+  if(data.fish != null && !Array.isArray(data.fish)) return "Invalid fishing block.";
+  if(data.hangar != null && !Array.isArray(data.hangar)) return "Invalid hangar block.";
+  if(data.milestones != null && !Array.isArray(data.milestones)) return "Invalid milestones block.";
+  if(data.profile != null && typeof data.profile !== "object") return "Invalid profile block.";
+  if(data.settings != null && typeof data.settings !== "object") return "Invalid settings block.";
+  if(data.fishSession != null && typeof data.fishSession !== "object") return "Invalid active fishing session.";
+
+  return "";
+}
+function applyFullBackupReplace(data){
+  localStorage.setItem("atlas_fav", JSON.stringify(Array.isArray(data.favourites) ? data.favourites : []));
+  localStorage.setItem("voyager-log", JSON.stringify(Array.isArray(data.systems) ? data.systems : []));
+  localStorage.setItem("voyager-fish", JSON.stringify(Array.isArray(data.fish) ? data.fish : []));
+  localStorage.setItem("voyager-hangar", JSON.stringify(Array.isArray(data.hangar) ? data.hangar : []));
+  localStorage.setItem("voyager-mile", JSON.stringify(Array.isArray(data.milestones) ? data.milestones : []));
+  localStorage.setItem("codex-profile", JSON.stringify(data.profile && typeof data.profile==="object" ? data.profile : {}));
+  localStorage.setItem("codex-set", JSON.stringify(data.settings && typeof data.settings==="object" ? data.settings : {}));
+
+  if(data.fishSession){
+    localStorage.setItem("voyager-fsess", JSON.stringify(data.fishSession));
+  }else{
+    localStorage.removeItem("voyager-fsess");
+  }
+
+  try{ FAV = new Set(Array.isArray(data.favourites) ? data.favourites : []); }catch(e){ FAV = new Set(); }
+  DB = Array.isArray(data.systems) ? data.systems : [];
+  FDB = Array.isArray(data.fish) ? data.fish : [];
+  HGDB = Array.isArray(data.hangar) ? data.hangar : [];
+  MDB = Array.isArray(data.milestones) ? data.milestones : [];
+  try{ Fsess = data.fishSession || null; }catch(e){ Fsess = null; }
+
+  try{ Object.assign(SET, data.settings && typeof data.settings==="object" ? data.settings : {}); }catch(e){}
+}
+function refreshAfterFullImport(){
+  try{ renderChips(); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ LrenderChips(); }catch(e){}
+  try{ Lrender(); }catch(e){}
+  try{ Frender(); }catch(e){}
+  try{ FsessionRender(); }catch(e){}
+  try{ HGrender(); }catch(e){}
+  try{ Mrender(); }catch(e){}
+  try{ Mstats(); }catch(e){}
+  try{
+    var prof = JSON.parse(localStorage.getItem("codex-profile") || "{}");
+    var _pn = document.getElementById("setName");
+    var _pa = document.getElementById("setAvatar");
+    if(_pn) _pn.value = prof.name || "";
+    if(_pa) _pa.value = prof.avatar || "🧑‍🚀";
+  }catch(e){}
+  try{
+    document.getElementById("setExp").checked = !!SET.exp;
+    document.getElementById("setCol").checked = !!SET.col;
+    renderSetGroups();
+  }catch(e){}
+}
+function openBackupPaste(){
+  var wrap = document.getElementById("setImportWrap");
+  var txt = document.getElementById("setImportTxt");
+  if(wrap) wrap.style.display = "";
+  if(txt) txt.value = "";
+  setImportMsg("Restores a full Atlas Codex backup onto this device. This replaces current local Codex data. Share codes do not use this tool.", false);
+  if(txt) txt.focus();
+}
+
+function closeBackupPaste(){
+  var wrap = document.getElementById("setImportWrap");
+  var txt = document.getElementById("setImportTxt");
+  if(wrap) wrap.style.display = "none";
+  if(txt) txt.value = "";
+}
+
+function importBackupText(raw){
+  try{
+    var text = String(raw || "").trim();
+    if(!text){
+      setImportMsg("Paste a backup first.", false);
+      return;
+    }
+
+    var data = JSON.parse(text);
+    var err = validateFullBackup(data);
+    if(err){
+      setImportMsg(err, false);
+      return;
+    }
+
+    var ok = confirm(
+      "Import this full backup to this device?\n\n" +
+      "This will replace current Atlas Codex data stored here. " +
+      "Share codes do not use this import."
+    );
+    if(!ok) return;
+
+    applyFullBackupReplace(data);
+    closeBackupPaste();
+    alert("Backup imported successfully.");
+    location.reload();
+  }catch(e){
+    setImportMsg("Could not read that backup.", false);
+  }
+}
+
+var _ifb = document.getElementById("setImportFileBtn");
+if(_ifb) _ifb.onclick = ()=> {
+  var inp = document.getElementById("setImportFile");
+  if(inp) inp.click();
+};
+
+var _ipb = document.getElementById("setImportPasteBtn");
+if(_ipb) _ipb.onclick = openBackupPaste;
+
+var _irc = document.getElementById("setImportCancel");
+if(_irc) _irc.onclick = closeBackupPaste;
+
+var _irr = document.getElementById("setImportRun");
+if(_irr) _irr.onclick = ()=> {
+  var txt = document.getElementById("setImportTxt");
+  importBackupText(txt ? txt.value : "");
+};
+
+var _ifi = document.getElementById("setImportFile");
+if(_ifi) _ifi.onchange = function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    importBackupText(r.result);
+    _ifi.value = "";
+  };
+  r.onerror = function(){
+    setImportMsg("Could not read that file.", false);
+    _ifi.value = "";
+  };
+  r.readAsText(f);
+};
 }catch(e){}
 document.getElementById("setOv").addEventListener("click",e=>{if(e.target.id==="setOv")document.getElementById("setOv").classList.remove("open")});
 document.getElementById("setExp").onchange=e=>{SET.exp=e.target.checked;saveSet();const ef=document.getElementById("expFloat");if(ef)ef.style.display=(SET.exp&&current&&xText(current))?"grid":"none"};
@@ -1031,10 +1436,25 @@ const shareFat=o=>{const s={id:"s"+Date.now()+Math.floor(Math.random()*1e6),name
 const shareSlimKind=(kind,o)=>{const s=shareSlim(o);s.kind2=kind;return s;};
 const shareBuildAny=list=>sharePack({v:2,items:list});
 const shareBuildMany=list=>sharePack({v:2,items:list.map(o=>shareSlimKind("sys",o))});
-const shareSplit=o=>{if(o&&o.bundle&&Array.isArray(o.bundle))return o.bundle.map(x=>({kind:"sys",o:x}));if(o&&o.sys)return [{kind:"sys",o:o.sys}];if(o&&o.items&&Array.isArray(o.items))return o.items.map(x=>({kind:x.kind2||"sys",o:x}));return [];};
+const shareSplit=o=>{if(o&&o.bundle&&Array.isArray(o.bundle))return o.bundle.map(x=>({kind:(x&&x.kind2)||"sys",o:x}));if(o&&o.sys)return [{kind:"sys",o:o.sys}];if(o&&o.fish)return [{kind:"fish",o:o.fish}];if(o&&o.items&&Array.isArray(o.items))return o.items.map(x=>({kind:x.kind2||"sys",o:x}));return [];};
 const shareRaw=code=>{try{let c=String(code||"").trim();if(c.indexOf("ATLAS1.")!==0)throw new Error("not a share code");let b=c.slice(7).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const bin=atob(b);let raw="";for(let i=0;i<bin.length;i++)raw+=String.fromCharCode(bin.charCodeAt(i));const o=JSON.parse(decodeURIComponent(raw));if(!o||(o.v!==1&&o.v!==2))throw new Error("version");return o;}catch(e){return null;}};
 const shareDec=code=>{const o=shareRaw(code);if(!o)return null;const list=shareSplit(o).filter(x=>x.kind==="sys");if(!list.length)return null;return shareFat(list[0].o);};
 
+/* ATLAS2 compact codec: positional arrays, 1-letter enums, empties dropped. v:2. Decodes v1 + v2. */
+const A2R={C:"Common",U:"Uncommon",R:"Rare",L:"Legendary",Common:"C",Uncommon:"U",Rare:"R",Legendary:"L"};
+const A2C={D:"Day",N:"Night",S:"Storm",DS:"Day + Storm",NS:"Night + Storm",Day:"D",Night:"N",Storm:"S","Day + Storm":"DS","Night + Storm":"NS"};
+function a2enc(o){try{const bin=unescape(encodeURIComponent(JSON.stringify(o)));return "ATLAS2."+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}catch(e){return "";}}
+function a2dec(code){try{let c=String(code||"").trim();if(c.indexOf("ATLAS2.")!==0)return null;let b=c.slice(7).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";return JSON.parse(decodeURIComponent(escape(atob(b))));}catch(e){return null;}}
+function a2catch(x){const a=[x.sp||"",x.sy||"",x.pl||"",x.water||"",x.cond?((A2C[x.cond]&&A2C[x.cond].length===1)?A2C[x.cond]:A2C[x.cond]||x.cond):"",x.lure||"",x.nt||"",x.rar?(A2R[x.rar]||""):"",x.cls&&x.cls!=="—"?x.cls:"",x.kg||""];while(a.length&&!a[a.length-1])a.pop();return a;}
+function a2uncatch(a){a=a||[];const rar1=a[7]||"";const cond1=a[4]||"";return {sp:a[0]||"",sy:a[1]||"",pl:a[2]||"",water:a[3]||"",cond:A2C[cond1]||cond1||"—",lure:a[5]||"",nt:a[6]||"",rar:A2R[rar1]||rar1||"Common",cls:a[8]||"—",kg:a[9]||""};}
+function a2session(spot,catches){return {v:2,t:"S",s:[spot.sy||"",spot.pl||"",spot.bi||"",spot.lure||""],c:(catches||[]).map(a2catch)};}
+function a2single(x){return {v:2,t:"F",c:[a2catch(x)]};}
+function a2import(o){
+  if(!o||o.v!==2)return null;
+  if(o.t==="F"&&o.c&&o.c[0]){const r=a2uncatch(o.c[0]);rec={id:"f"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),sp:r.sp,rar:r.rar,cls:r.cls,kg:r.kg,lure:r.lure,sy:r.sy,pl:r.pl,water:r.water,cond:r.cond,nt:r.nt,sid:FsessId()};FDB.push(rec);Fsave();try{Frender();FsessionRender();}catch(e){}return {tab:'f',id:rec.id,n:rec.sp};}
+  if(o.t==="S"){const spot={sy:(o.s||[])[0]||"",pl:(o.s||[])[1]||"New spot",bi:(o.s||[])[2]||"",lure:(o.s||[])[3]||""};const made=(o.c||[]).map(a=>{const r=a2uncatch(a);const rec={id:"f"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),sp:r.sp,rar:r.rar,cls:r.cls,kg:r.kg,lure:r.lure||spot.lure,sy:r.sy||spot.sy,pl:r.pl||spot.pl,water:r.water,cond:r.cond,nt:r.nt,sid:FsessId()};FDB.push(rec);return rec;});Fsave();try{Frender();FsessionRender();}catch(e){}return {tab:'f',ids:made.map(r=>r.id),spot:spot,n:made.length};}
+  return null;
+}
 /* Minimal QR renderer (byte mode, EC-L/M, auto version 1-10, mask 0) — no dependency */
 function qrDraw(canvasId,text,capId){
  const cv=document.getElementById(canvasId);if(!cv)return false;
@@ -1086,47 +1506,245 @@ const shareShowMode=m=>{["shareModeOne","shareModeAll","shareModeQR"].forEach(id
 let shareMode="one";
 const shareRefresh=()=>{const st=$("shareTxt");if(!st)return;if(shareMode==="all"){const list=DB;st.value=list.length?shareBuildMany(list):"";shareMsg(list.length?("Bundle of "+list.length+" system"+(list.length>1?"s":"")+" ready — copy it."):"Log systems first, then bundle them.");}shareDrawQR(st.value||"");};
 $("shareModeOne").onclick=()=>{shareMode="one";shareShowMode("one");const st=$("shareTxt");if(Lcur&&st)st.value=shareBuild(Lcur);shareMsg("Single-system mode.");shareDrawQR(st?st.value:"");};
-const shareBundleAll=()=>{const items=DB.map(s=>shareSlimKind("sys",s));HGDB.forEach(r=>items.push({kind2:(r.k==="ship"?"ship":r.k==="tool"?"tool":r.k==="frei"?"frei":"pet"),n:r.n||"",sy:r.sy||"",tp:r.tp||"",cl:r.cl||"—",sl:r.sl||"",co:r.co||"",pt:r.pt||"",nt:r.nt||""}));FDB.forEach(x=>items.push({kind2:"fish",sp:x.sp||"",rar:x.rar||"Common",cls:x.cls||"—",kg:x.kg||"",lure:x.lure||"",sy:x.sy||"",water:x.water||"",cond:x.cond||"—",nt:x.nt||""}));MDB.forEach(k=>items.push({kind2:"mile",o:k}));return shareBuildAny(items);};
+const shareBundleAll=()=>{const items=DB.map(s=>shareSlimKind("sys",s));HGDB.forEach(r=>items.push({kind2:(r.k==="ship"?"ship":r.k==="tool"?"tool":r.k==="frei"?"frei":"pet"),n:r.n||"",sy:r.sy||"",tp:r.tp||"",cl:r.cl||"—",sl:r.sl||"",co:r.co||"",pt:r.pt||"",nt:r.nt||""}));FDB.forEach(x=>items.push({kind2:"fish",sp:x.sp||"",rar:x.rar||"Common",cls:x.cls||"—",kg:x.kg||"",lure:x.lure||"",sy:x.sy||"",pl:x.pl||"",water:x.water||"",cond:x.cond||"—",nt:x.nt||""}));MDB.forEach(k=>items.push({kind2:"mile",o:k}));return shareBuildAny(items);};
 $("shareModeAll").onclick=()=>{shareMode="all";shareShowMode("all");const st=$("shareTxt");if(st)st.value=shareBundleAll();shareMsg("Full logbook bundle ready — systems, hangar, catches, milestones.");shareDrawQR(st?st.value:"");};
 $("shareModeQR").onclick=()=>{shareMode="qr";shareShowMode("qr");const st=$("shareTxt");shareDrawQR(st?st.value:"");shareMsg("QR mode: scan with the other device's camera, or copy the text.");};
-const shareApply=o=>{const k=o.kind||"sys";if(k==="sys"){const s=shareFat(o.o);DB.push(s);save();return {tab:'l',id:s.id};}if(k==="ship"||k==="tool"||k==="frei"||k==="pet"){const r=o.o;const rec={id:"h"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),k:k,n:r.n||"",sy:r.sy||"",tp:r.tp||"",cl:r.cl||"—",sl:r.sl||"",co:r.co||"",pt:r.pt||"",nt:r.nt||""};HGDB.push(rec);HGsave();return {tab:'g',id:rec.id};}if(k==="fish"){const r=o.o;const rec={id:"f"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),sp:r.sp||"",rar:r.rar||"Common",cls:r.cls||"—",kg:r.kg||"",lure:r.lure||"",sy:r.sy||"",water:r.water||"",cond:r.cond||"—",nt:r.nt||""};FDB.push(rec);Fsave();return {tab:'f',id:rec.id};}if(k==="mile"){const n=String((o.o&&o.o.o)||o.o||"");if(n&&MDB.indexOf(n)<0)MDB.push(n);Msave();try{Mrender();}catch(e){}return {tab:'m',id:null};}return null;};
-$("sharePaste").onclick=()=>{const st=$("shareTxt");let code=st?st.value:"";const wrap=shareRaw(code);const list=wrap?shareSplit(wrap):null;if(!wrap||!list||!list.length){shareMsg("That code did not decode. Check for missing characters.");return;}const made=list.map(o=>shareApply(o)).filter(Boolean);LrenderChips();Lrender();try{HGrender();}catch(e){}try{Frender();}catch(e){}$("shareOv").classList.remove("open");shareMsg("");const sys=made.filter(m=>m.tab==='l');if(sys.length===1)LopenSys(sys[0].id);else if(sys.length>1)LopenSys(sys[sys.length-1].id);else showTab(made[0].tab);};
+const shareApply=o=>{const k=o.kind||"sys";if(k==="sys"){const s=shareFat(o.o);DB.push(s);save();return {tab:'l',id:s.id};}if(k==="ship"||k==="tool"||k==="frei"||k==="pet"){const r=o.o;const rec={id:"h"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),k:k,n:r.n||"",sy:r.sy||"",tp:r.tp||"",cl:r.cl||"—",sl:r.sl||"",co:r.co||"",pt:r.pt||"",nt:r.nt||""};HGDB.push(rec);HGsave();return {tab:'g',id:rec.id};}if(k==="fish"){const r=o.o;const rec={id:"f"+Date.now()+Math.floor(Math.random()*1e6),ts:Date.now(),sp:r.sp||"",rar:r.rar||"Common",cls:r.cls||"—",kg:r.kg||"",lure:r.lure||"",sy:r.sy||"",pl:r.pl||"",water:r.water||"",cond:r.cond||"—",nt:r.nt||""};FDB.push(rec);Fsave();return {tab:'f',id:rec.id};}if(k==="mile"){const n=String((o.o&&o.o.o)||o.o||"");if(n&&MDB.indexOf(n)<0)MDB.push(n);Msave();try{Mrender();}catch(e){}return {tab:'m',id:null};}return null;};
+function importShareCodeText(code, opts){
+  opts = opts || {};
+  var closeSurveyOverlay = !!opts.closeSurveyOverlay;
+  var onError = opts.onError || function(msg){ try{shareMsg(msg);}catch(e){} };
+  var onSuccess = opts.onSuccess || function(){};
+
+  try{
+    code = String(code || "").trim();
+    if(!code){
+      onError("Paste a share code first.");
+      return null;
+    }
+
+    var a2 = null;
+    try{ a2 = a2dec(code); }catch(e){}
+    if(a2){
+      var r = a2import(a2);
+      if(r){
+        try{ LrenderChips(); }catch(e){}
+        try{ Lrender(); }catch(e){}
+        try{ Frender(); }catch(e){}
+        try{ FsessionRender(); }catch(e){}
+        try{ HGrender(); }catch(e){}
+        try{ Mrender(); }catch(e){}
+        try{ Mstats(); }catch(e){}
+        if(closeSurveyOverlay){
+          try{ $("shareOv").classList.remove("open"); }catch(e){}
+          try{ shareMsg(""); }catch(e){}
+        }
+        if(r.tab==="f") showTab("f");
+        onSuccess(r);
+        return r;
+      }
+    }
+
+    var wrap = shareRaw(code);
+    var list = wrap ? shareSplit(wrap) : null;
+    if(!wrap || !list || !list.length){
+      onError("That code did not decode. Check for missing characters.");
+      return null;
+    }
+
+    var made = list.map(o=>shareApply(o)).filter(Boolean);
+
+    try{ LrenderChips(); }catch(e){}
+    try{ Lrender(); }catch(e){}
+    try{ HGrender(); }catch(e){}
+    try{ Frender(); }catch(e){}
+    try{ FsessionRender(); }catch(e){}
+    try{ Mrender(); }catch(e){}
+    try{ Mstats(); }catch(e){}
+
+    if(closeSurveyOverlay){
+      try{ $("shareOv").classList.remove("open"); }catch(e){}
+      try{ shareMsg(""); }catch(e){}
+    }
+
+    var sys = made.filter(m=>m.tab==="l");
+    if(sys.length===1) LopenSys(sys[0].id);
+    else if(sys.length>1) LopenSys(sys[sys.length-1].id);
+    else if(made[0] && made[0].tab) showTab(made[0].tab);
+
+    onSuccess(made);
+    return made;
+  }catch(e){
+    onError("That code could not be imported.");
+    return null;
+  }
+}
+
+$("sharePaste").onclick=()=>{
+  const st = $("shareTxt");
+  importShareCodeText(st ? st.value : "", {
+    closeSurveyOverlay: true,
+    onError: function(msg){ shareMsg(msg); }
+  });
+};
 $("Limport").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){DB=d;save();LrenderChips();Lrender()}else alert("Not a log file.")}catch(err){alert("Could not read file.")}};r.readAsText(f)};
 LrenderChips();Lrender();
 
 /* ---- Fishing diary (localStorage voyager-fish) ---- */
-let FDB=[];try{FDB=JSON.parse(localStorage.getItem("voyager-fish")||"[]")}catch(e){FDB=[]}
+let FDB=[];try{FDB=JSON.parse(localStorage.getItem("voyager-fish")||"[]")}catch(e){FDB=[]}; try{Fsess=JSON.parse(localStorage.getItem("voyager-fsess")||"null")}catch(e){Fsess=null}
 const Fsave=()=>localStorage.setItem("voyager-fish",JSON.stringify(FDB));
 function Fesc(s){return String(s||"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+var Fspot={sy:"",pl:"",bi:"",lure:""};
+function FspotGet(){var g=function(id){var el=document.getElementById(id);return el?el.value.trim():"";};return {sy:g('Fspot_sys'),pl:g('Fspot_pl'),bi:g('Fspot_bi'),lure:g('Fspot_lure'),sid:FsessId()};}
+function FsessId(){if(!Fsess||!Fsess.id){Fsess={id:"s"+Date.now()+Math.floor(Math.random()*1e6)};try{localStorage.setItem("voyager-fsess",JSON.stringify(Fsess));}catch(e){}}return Fsess.id;}
+function FspotMatch(x,s){if(s.sid && x.sid !== s.sid) return false;if(s.sy&&x.sy!==s.sy)return false;if(s.pl&&x.pl!==s.pl)return false;return true;}
+function FsessionRender() {
+  var cards = document.getElementById("Fcards");
+  if (!cards) return;
+
+  // Rebuild only the cards, never the New spot session button.
+  cards.textContent = "";
+
+  function showNote(text) {
+    var p = document.createElement("p");
+    p.className = "note";
+    p.textContent = text;
+    cards.appendChild(p);
+  }
+
+  var spot = FspotGet();
+  if (!spot.sy && !spot.pl) {
+    showNote("Set a spot above — cards group your session catches by species.");
+    return;
+  }
+
+  var groups = new Map();
+  FDB.forEach(function (catchRec) {
+    if (!FspotMatch(catchRec, spot)) return;
+    var species = catchRec.sp || "Unknown";
+    if (!groups.has(species)) groups.set(species, []);
+    groups.get(species).push(catchRec);
+  });
+
+  if (!groups.size) {
+    showNote("No catches in this session at this spot yet — log the first below.");
+    return;
+  }
+
+  groups.forEach(function (catches, species) {
+    var row = document.createElement("div");
+    row.className = "fishrow";
+
+    var label = document.createElement("div");
+    var name = document.createElement("b");
+    name.textContent = species;
+    name.style.color = "#eef8ff";
+
+    var count = document.createElement("span");
+    count.className = "ftag";
+    count.textContent = catches.length + " caught";
+
+    label.append(name, " ", count);
+
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "mini";
+    plus.textContent = "+";
+    plus.title = "Quick-add another " + species;
+    plus.setAttribute("aria-label", plus.title);
+    plus.style.cssText =
+      "border:1px solid rgba(110,242,225,.4);background:transparent;" +
+      "color:var(--teal);border-radius:9px;padding:9px 12px";
+
+    plus.onclick = function () {
+      var base = catches[catches.length - 1];
+      var now = Date.now();
+
+      FDB.push({
+        id: "f" + now + Math.floor(Math.random() * 1e6),
+        ts: now,
+        sp: species,
+        rar: base.rar || "",
+        cls: base.cls || "",
+        kg: base.kg || "",
+        lure: base.lure || spot.lure || "",
+        sy: spot.sy || base.sy || "",
+        pl: spot.pl || base.pl || "",
+        water: base.water || "",
+        cond: base.cond || "",
+        nt: base.nt || "",
+        sid: FsessId()
+      });
+
+      Fsave();
+      Frender(); // Already calls FsessionRender() after updating history.
+    };
+
+    row.append(label, plus);
+    cards.appendChild(row);
+  });
+}
+function FcopyText(txt,msg){var done=function(){var m=document.getElementById('FspotMsg');if(m)m.textContent=msg||"Copied to clipboard.";};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){done();});}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}}catch(e){done();}}
+function FstationNote(x){var parts=[];if(x.pl)parts.push(x.pl);if(x.water)parts.push(x.water);if(x.lure)parts.push(x.lure);var core=(x.sp||"fish")+(x.rar&&x.rar!=="Common"?" ("+x.rar[0]+(x.cond&&x.cond!=="—"?", "+x.cond:"")+")":"");var tail=x.nt||"";var s=parts.join(" ")+" · "+core+(tail?" · "+tail:"");return s.length>130?s.slice(0,129)+"…":s;}
 function Frender(){
   const q=document.getElementById('Fq').value.trim().toLowerCase();
   let list=[...FDB].sort((a,b)=>(b.ts||0)-(a.ts||0));
-  if(q)list=list.filter(x=>((x.sp||"")+" "+(x.sy||"")+" "+(x.lure||"")+" "+(x.nt||"")+" "+(x.water||"")).toLowerCase().includes(q));
+  if(q)list=list.filter(x=>((x.sp||"")+" "+(x.sy||"")+" "+(x.pl||"")+" "+(x.lure||"")+" "+(x.nt||"")+" "+(x.water||"")).toLowerCase().includes(q));
   const leg=FDB.filter(x=>x.rar==="Legendary").length;
   document.getElementById('Fstats').textContent=FDB.length+" catches · 👑 "+leg+" legendary";
   const L=document.getElementById('Flist');L.innerHTML="";
   if(!list.length){L.innerHTML='<div class="empty" style="text-align:center;color:var(--muted);padding:40px 10px">No catches logged.<br><br>Fill species + system, tap + Log catch.</div>';return;}
   list.forEach(x=>{
     const d=document.createElement("div");d.className="fishrow";
-    d.innerHTML='<div><b>'+Fesc(x.sp||"Unknown fish")+'</b> <span class="ftag">'+Fesc(x.rar||"—")+' · Class '+Fesc(x.cls||"—")+(x.kg?" · "+Fesc(x.kg)+" kg":"")+'</span><span>'+Fesc(x.lure||"")+(x.sy?" · "+Fesc(x.sy):"")+(x.water?" · "+Fesc(x.water):"")+(x.cond&&x.cond!=="—"?" · "+Fesc(x.cond):"")+'</span>'+(x.nt?'<span class="fnote">'+Fesc(x.nt)+'</span>':"")+'</div><button class="mini danger" style="border:1px solid #a33;background:#060b12;color:#f2a0a0;border-radius:9px;padding:9px 10px">×</button>';
+    d.innerHTML='<div><b>'+Fesc(x.sp||"Unknown fish")+'</b> <span class="ftag">'+Fesc(x.rar||"—")+' · Class '+Fesc(x.cls||"—")+(x.kg?" · "+Fesc(x.kg)+" kg":"")+'</span><span>'+Fesc(x.lure||"")+(x.sy?" · "+Fesc(x.sy):"")+(x.pl?" · 🪐 "+Fesc(x.pl):"")+(x.water?" · "+Fesc(x.water):"")+(x.cond&&x.cond!=="—"?" · "+Fesc(x.cond):"")+'</span>'+(x.nt?'<span class="fnote">'+Fesc(x.nt)+'</span>':"")+'</div><button class="mini danger" style="border:1px solid #a33;background:#060b12;color:#f2a0a0;border-radius:9px;padding:9px 10px">×</button>';
+    const share=document.createElement("button");share.className="mini";share.textContent="\u2313";share.title="Copy breadcrumb code for this catch";share.style.cssText="border:1px solid rgba(110,242,225,.4);background:transparent;color:var(--teal);border-radius:9px;padding:9px 10px";share.onclick=(ev)=>{if(ev)ev.stopPropagation();try{const code=sharePack({v:1,fish:{sp:x.sp||"",rar:x.rar||"Common",cls:x.cls||"—",kg:x.kg||"",lure:x.lure||"",sy:x.sy||"",pl:x.pl||"",water:x.water||"",cond:x.cond||"—",nt:x.nt||""}});if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code);}catch(e){}share.textContent="copied";setTimeout(()=>{if(share.isConnected)share.textContent="\u2313";},1500);};d.appendChild(share);
     d.querySelector("button").onclick=(ev)=>{if(ev)ev.stopPropagation();const btn=d.querySelector("button");if(btn.dataset.arm){if(Fedit===x.id){Fedit=null;const b=document.getElementById('Fadd');if(b)b.textContent="+ Log catch";}FDB=FDB.filter(y=>y.id!==x.id);Fsave();Frender();return;}btn.dataset.arm="1";btn.textContent="Sure?";setTimeout(()=>{if(btn.isConnected){btn.dataset.arm="";btn.textContent="×";}},3500);};
-    d.onclick=()=>{Fedit=x.id;const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||"";};set('Fsp',x.sp);set('Fkg',x.kg);set('Flure',x.lure);set('Fsy',x.sy);set('Fwater',x.water);set('Fnt',x.nt);const r=document.getElementById('Frar');if(r)r.value=x.rar||"Common";const c=document.getElementById('Fcls');if(c)c.value=x.cls||"—";const k=document.getElementById('Fcond');if(k)k.value=x.cond||"—";FsyncDD();const b=document.getElementById('Fadd');if(b)b.textContent="\u2713 Save changes";};
+    d.onclick=()=>{Fedit=x.id;const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||"";};set('Fsp',x.sp);set('Fkg',x.kg);set('Flure',x.lure);set('Fsy',x.sy);set('Fwater',x.water);set('Fpl',x.pl);set('Fnt',x.nt);const r=document.getElementById('Frar');if(r)r.value=x.rar||"Common";const c=document.getElementById('Fcls');if(c)c.value=x.cls||"—";const k=document.getElementById('Fcond');if(k)k.value=x.cond||"—";FsyncDD();const b=document.getElementById('Fadd');if(b)b.textContent="\u2713 Save changes";};
     L.appendChild(d);
   });
+try{FsessionRender();}catch(e){}
 }
 let Fedit=null;
 function FsyncDD(){["Frar","Fcls","Fcond"].forEach(function(id){var s=document.getElementById(id);if(s&&s._ddUpd)s._ddUpd();});}
 document.getElementById('Fadd').onclick=()=>{
-  const g=id=>document.getElementById(id).value.trim();
-  if(!g('Fsp')&&!g('Fsy')){alert("Give it at least a species or a system.");return;}
-  const rec={sp:g('Fsp'),rar:g('Frar'),cls:g('Fcls'),kg:g('Fkg'),lure:g('Flure'),sy:g('Fsy'),water:g('Fwater'),cond:g('Fcond'),nt:g('Fnt')};
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():"";};
+  const spotSys=g('Fspot_sys'), spotPl=g('Fspot_pl');
+  const sysVal=g('Fsy')||spotSys;
+  const plVal=spotPl;
+  if(!g('Fsp')&&!sysVal){alert("Give it at least a species or a system.");return;}
+  const rec={sp:g('Fsp'),rar:g('Frar'),cls:g('Fcls'),kg:g('Fkg'),lure:g('Flure'),sy:sysVal,pl:plVal,water:g('Fwater'),cond:g('Fcond'),nt:g('Fnt'),sid:FsessId()};
   if(Fedit){const ix=FDB.findIndex(y=>y.id===Fedit);if(ix>=0){rec.id=FDB[ix].id;rec.ts=FDB[ix].ts;FDB[ix]=rec;}Fedit=null;const b=document.getElementById('Fadd');if(b)b.textContent="+ Log catch";}
-  else{rec.id="f"+Date.now();rec.ts=Date.now();FDB.push(rec);}
-  ["Fsp","Fkg","Flure","Fsy","Fwater","Fnt"].forEach(id=>document.getElementById(id).value="");
-  Fsave();Frender();
+  else{rec.id="f"+Date.now()+Math.floor(Math.random()*1e3);rec.ts=Date.now();FDB.push(rec);}
+  ["Fsp","Fkg","Flure","Fsy","Fwater","Fnt"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  Fsave();Frender();try{FsessionRender();}catch(e){}
 };
 document.getElementById('Fq').oninput=Frender;
+["Fspot_sys","Fspot_pl","Fspot_bi","Fspot_lure"].forEach(function(id){var el=document.getElementById(id);if(el)el.oninput=function(){try{FsessionRender();}catch(e){}};});
+{
+  const newSpotButton = document.getElementById("FsessionNew");
+  if (newSpotButton) {
+    newSpotButton.type = "button";
+    newSpotButton.onclick = function () {
+      // Always begin a new fishing visit.
+      Fsess = { id: "s" + Date.now() + Math.floor(Math.random() * 1e6) };
+      try { localStorage.setItem("voyager-fsess", JSON.stringify(Fsess)); } catch (e) {}
+
+      ["Fspot_sys", "Fspot_pl", "Fspot_bi", "Fspot_lure"].forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field) field.value = "";
+      });
+
+      FsessionRender();
+
+      var msg = document.getElementById("FspotMsg");
+      if (msg) msg.textContent = "New session started. Set a spot or choose From Survey.";
+    };
+  }
+}
+{var b=document.getElementById("FsessionExport");if(b)b.onclick=function(){var s=FspotGet();var catches=FDB.filter(function(x){return FspotMatch(x,s)});if(!s.sy&&!s.pl&&!catches.length){var m=document.getElementById("FspotMsg");if(m)m.textContent="Set a spot and log a catch first.";return;}var code=a2enc(a2session(s,catches));FcopyText(code,"Session code copied ("+code.length+" chars) — paste to share.");try{shareDrawQR(code);}catch(e){}};}
+{var b=document.getElementById("FstationNote");if(b)b.onclick=function(){var s=FspotGet();var list=FDB.filter(function(x){return FspotMatch(x,s)});var x=list.length?list[0]:FDB[0];if(!x){var m=document.getElementById("FspotMsg");if(m)m.textContent="Log a catch first.";return;}FcopyText(FstationNote(x),"Station note copied — type it into the message station.");};}
 document.getElementById('Fexport').onclick=()=>{const b=new Blob([JSON.stringify(FDB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="voyager-fish.json";a.click()};
+try{FsessionRender();}catch(e){}
 /* ---- Custom dropdowns: button + sheet replaces native select popup ---- */
 function openDD(id,title,upd){
   const sel=document.getElementById(id);if(!sel)return;
@@ -1334,14 +1952,115 @@ function Mrender(){
 function Mstats(){var el=document.getElementById('Mstats');if(!el)return;var total=0;MILE.forEach(function(x){total+=x.ranks.length});el.textContent=MDB.length+" / "+total+" ranks";}
 [["MtabGen","gen"],["MtabLife","life"],["MtabFac","fac"]].forEach(function(p){var el=document.getElementById(p[0]);if(!el)return;el.onclick=function(){Mfam=p[1];[["MtabGen","gen"],["MtabLife","life"],["MtabFac","fac"]].forEach(function(q){var b=document.getElementById(q[0]);if(!b)return;var on=q[1]===p[1];b.style.borderColor=on?"var(--teal)":"";b.style.color=on?"var(--teal)":"";});Mrender();};});
 (function(){var el=document.getElementById("Mq");if(el)el.oninput=function(){Mrender()};})();
+
+/* ---- Hunt sessions ---- */
+let HsessDB=[];try{HsessDB=JSON.parse(localStorage.getItem("atlas-hunt-sessions")||"[]")}catch(e){HsessDB=[]}
+const HsessSave=()=>localStorage.setItem("atlas-hunt-sessions",JSON.stringify(HsessDB));
+function HsessRender(){
+  const L=document.getElementById("HsessList"); if(!L) return; L.innerHTML="";
+  if(!HsessDB.length){L.innerHTML='<div class="empty" style="text-align:center;color:var(--muted);padding:18px 10px">No hunt sessions yet.</div>'; return;}
+  HsessDB.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(s=>{
+    const d=document.createElement("div"); d.className="fishrow";
+    d.innerHTML='<div><b>'+HGesc((s.title||"Hunt session"))+'</b> <span class="ftag">H · '+HGesc((s.spot&&((s.spot.sy||"")+" / "+(s.spot.pl||""))||""))+'</span><span>'+(s.waveCount||0)+' waves</span></div>';
+    const btn=document.createElement("button"); btn.className="mini"; btn.textContent="×"; btn.style.cssText="border:1px solid #a33;background:#060b12;color:#f2a0a0;border-radius:9px;padding:9px 10px";
+    btn.onclick=(ev)=>{if(ev)ev.stopPropagation(); if(confirm("Delete this hunt session?")){HsessDB=HsessDB.filter(x=>x.id!==s.id); HsessSave(); HsessRender();}};
+    d.onclick=()=>{const w=document.getElementById("HsessWave"); if(w) w.value=((s.waves||[]).join("\n"));};
+    d.appendChild(btn); L.appendChild(d);
+  });
+}
+function HsessCurrentSpot(){ return {sy:($("Hspot_sys")||{}).value||"", pl:($("Hspot_pl")||{}).value||"", bi:($("Hspot_bi")||{}).value||"", glyphs:($("Hspot_glyphs")||{}).value||"", note:($("Hspot_note")||{}).value||""}; }
+function HsessAddWave(){ const w=document.getElementById("HsessWave"); if(!w) return; const s=HsessCurrentSpot(); const line=new Date().toLocaleString()+" · "+(s.sy||"—")+" · "+(s.pl||"—")+" · "+(s.bi||""); w.value=(w.value? w.value+"\n":"")+line; }
+function HsessSaveOne(){ const s=HsessCurrentSpot(); const title=(($("HsessTitle")||{}).value||"").trim()||("Hunt session "+new Date().toLocaleDateString()); const waves=(($("HsessWave")||{}).value||"").split(/\n+/).map(x=>x.trim()).filter(Boolean); HsessDB.push({id:"hs"+Date.now(),ts:Date.now(),type:"H",title:title,spot:s,waves:waves,waveCount:waves.length}); HsessSave(); HsessRender(); }
+function surveySystemsList(){ return DB.map(s=>({id:s.id,name:s.name||"Unnamed system",planets:(s.planets||[]).map(p=>({name:p.n||"",biome:p.b||"",glyphs:p.g||""}))})); }
+function fillFromSurvey(target){
+  const sys = target==="hunt" ? $("Hspot_sys") : $("Fspot_sys");
+  const pl = target==="hunt" ? $("Hspot_pl") : $("Fspot_pl");
+  const bi = target==="hunt" ? $("Hspot_bi") : $("Fspot_bi");
+  const gx = target==="hunt" ? $("Hspot_glyphs") : null;
+  const note = target==="hunt" ? $("Hspot_note") : null;
+
+  if(!DB.length){
+    alert("No survey systems logged yet.");
+    return;
+  }
+
+  const sysNames = DB.map((s,i)=>((s && s.name) ? s.name : ("Unnamed system " + (i+1))));
+  const sysPick = prompt(
+    "Choose a system by number:\n" +
+    sysNames.map((n,i)=>(i+1)+". "+n).join("\n"),
+    "1"
+  );
+  if(sysPick===null) return;
+
+  const si = Number(sysPick) - 1;
+  const s = DB[si];
+  if(!s){
+    alert("Invalid system choice.");
+    return;
+  }
+
+  const planets = Array.isArray(s.planets) ? s.planets : [];
+  if(!planets.length){
+    if(sys) sys.value = s.name || "";
+    if(pl) pl.value = "";
+    if(bi) bi.value = "";
+    if(gx) gx.value = "";
+    if(note) note.value = "";
+    if(target==="hunt") HsessRender(); else try{FsessionRender();}catch(e){}
+    return;
+  }
+
+  const plNames = planets.map((p,i)=>((p && p.n) ? p.n : ("Unnamed planet " + (i+1))));
+  const plPick = prompt(
+    "Choose a planet by number for " + (s.name || "this system") + ":\n" +
+    plNames.map((n,i)=>(i+1)+". "+n).join("\n"),
+    "1"
+  );
+  if(plPick===null) return;
+
+  const pi = Number(plPick) - 1;
+  const planet = planets[pi];
+  if(!planet){
+    alert("Invalid planet choice.");
+    return;
+  }
+
+  if(sys) sys.value = s.name || "";
+  if(pl) pl.value = planet.n || "";
+  if(bi) bi.value = planet.b || "";
+  if(gx) gx.value = planet.g || "";
+  if(note) note.value = planet.note || "";
+
+  if(target==="hunt") HsessRender();
+  else try{FsessionRender();}catch(e){}
+}
 /* ---- Tabs ---- */
 /* ---- Tabs ---- */
 const tabC=document.getElementById('tabCodex'),tabL=document.getElementById('tabLog'),tabF=document.getElementById('tabFish'),tabS=document.getElementById('tabSecrets'),tabH=document.getElementById('tabHunt'),tabG=document.getElementById('tabHangar'),tabM=document.getElementById('tabMile');
-function showTab(w){document.getElementById('viewCodex').style.display=(w==='c'||w==='s')?'':'none';document.getElementById('viewLog').style.display=w==='l'?'':'none';document.getElementById('viewFish').style.display=w==='f'?'':'none';document.getElementById('viewHunt').style.display=w==='h'?'':'none';document.getElementById('viewMile').style.display=w==='m'?'':'none';document.getElementById('viewHangar').style.display=w==='g'?'':'none';tabC.classList.toggle('on',w==='c');tabL.classList.toggle('on',w==='l');tabF.classList.toggle('on',w==='f');tabS.classList.toggle('on',w==='s');tabM.classList.toggle('on',w==='m');if(tabH)tabH.classList.toggle('on',w==='h');if(tabG)tabG.classList.toggle('on',w==='g');if(w==='l'){LrenderChips();Lrender();}if(w==='f'){Frender();}if(w==='h'){Hrender();}if(w==='m'){Mrender();}if(w==='g'){HGrender();}if(w==='s'){activeCat='Secrets';q.value='';renderChips();render();}}
+function showTab(w){document.getElementById('viewCodex').style.display=(w==='c'||w==='s')?'':'none';document.getElementById('viewLog').style.display=w==='l'?'':'none';document.getElementById('viewFish').style.display=w==='f'?'':'none';document.getElementById('viewHunt').style.display=w==='h'?'':'none';document.getElementById('viewMile').style.display=w==='m'?'':'none';document.getElementById('viewHangar').style.display=w==='g'?'':'none';tabC.classList.toggle('on',w==='c');tabL.classList.toggle('on',w==='l');tabF.classList.toggle('on',w==='f');tabS.classList.toggle('on',w==='s');tabM.classList.toggle('on',w==='m');if(tabH)tabH.classList.toggle('on',w==='h');if(tabG)tabG.classList.toggle('on',w==='g');if(w==='l'){LrenderChips();Lrender();}if(w==='f'){Frender();if(typeof FsyncDD==="function"){try{FsyncDD();}catch(e){}}try{FsessionRender();}catch(e){}}if(w==='h'){Hrender();HsessRender();}if(w==='m'){Mrender();}if(w==='g'){HGrender();}if(w==='s'){activeCat='Secrets';q.value='';renderChips();render();}}
 tabC.onclick=()=>{activeCat='All';renderChips();render();showTab('c')};tabL.onclick=()=>showTab('l');tabF.onclick=()=>showTab('f');tabS.onclick=()=>showTab('s');if(tabH)tabH.onclick=()=>showTab('h');if(tabM)tabM.onclick=()=>showTab('m');if(tabG)tabG.onclick=()=>showTab('g');
 ["Hprey","Hmode"].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>Hrender();});
 {const el=document.getElementById("Hq");if(el)el.oninput=()=>Hrender();}
 {const el=document.getElementById("Hcustom");if(el)el.oninput=()=>Hrender();}
+
+{const el=document.getElementById("HsessTab");if(el)el.onclick=()=>{document.getElementById("HsessPanel").style.display="";document.getElementById("HspotPanel").style.display="none";HsessRender();};}
+{const el=document.getElementById("HspotTab");if(el)el.onclick=()=>{document.getElementById("HsessPanel").style.display="none";document.getElementById("HspotPanel").style.display="";};}
+{const el=document.getElementById("HspotFromSurvey");if(el)el.onclick=()=>fillFromSurvey("hunt");}
+{const el=document.getElementById("HspotUseMine");if(el)el.onclick=()=>{const sys=document.getElementById("Hspot_sys");if(sys&&sys.value){const s=DB.find(x=>x.name===sys.value);if(s&&s.planets&&s.planets[0]){const p=s.planets[0];const pl=document.getElementById("Hspot_pl"),bi=document.getElementById("Hspot_bi"),gx=document.getElementById("Hspot_glyphs");if(pl)pl.value=p.n||"";if(bi)bi.value=p.b||"";if(gx)gx.value=p.g||"";HsessRender();}}};}
+{const el=document.getElementById("FspotFromSurvey");if(el)el.onclick=()=>fillFromSurvey("fish");}
+{const el=document.getElementById("HsessAddWave");if(el)el.onclick=HsessAddWave;}
+{const el=document.getElementById("HsessSave");if(el)el.onclick=HsessSaveOne;}
+{const el=document.getElementById("HsessExport");if(el)el.onclick=()=>{const b=new Blob([JSON.stringify(HsessDB,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="atlas-hunt-sessions.json";a.click();};}
+
 </script>
-<script>window.__CF$cv$params={r:'a5f5c5748cc4315b',t:'MTc5NTQ5NTYwMQ==',u:'01a20be0a539753c829e76b9b799c4ce',ut:'tykbOKgKcnMAA_qwTk7qU9gq0oK306HzyHAfuI269W0-1795495601-1.2.1.1-T1JFbLnsfcRimAGh5uEi6doulUf5_..rBJogSwyl4ZZssDvDO3vRziAKWKEMar4ZQaCjaRqRyzYcCKcHDU0Hnl.2VjswoE4Oy9hqJa6OUsc',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a5f5c5748cc4315b',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+<script>window.__CF$cv$params={r:'a5f5c5748cc4315b',t:'MTc5NTQ5NTYwMQ==',u:'01a20be0a539753c829e76b9b799c4ce',ut:'tykbOKgKcnMAA_qwTk7qU9gq0oK306HzyHAfuI269W0-1795495601-1.2.1.1-T1JFbLnsfcRimAGh5uEi6doulUf5_..rBJogSwyl4ZZssDvDO3vRziAKWKEMar4ZQaCjaRqRyzYcCKcHDU0Hnl.2VjswoE4Oy9hqJa6OUsc',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a5f5c5748cc4315b',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script><script>window.__CF$cv$params={r:'a621ed52cd904dfd',t:'MTc5NTk1ODYwNw==',u:'01a2277990127599888ad05947daf1c6',ut:'rxV9CThR_5Vj_4tbJwJpG2E12.1UqnaDiJc6bhCuu0A-1795958607-1.2.1.1-jogYcCZ9_fVSFf4S0wO0OqaN4_BxuHVADdsumsf0M3_Qlp8miMGYIE_bOVvao4oWY966BBXpPUzGXZKJMVmP.T3xiT5jPfSRlREQastUzEY',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a621ed52cd904dfd',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script><script>window.__CF$cv$params={r:'a62219caedd0c953',t:'MTc5NTk2MDQyOQ==',u:'01a227955b287575a5018454b121fdad',ut:'_GVy1RNw51zy_B_c6ICkoZgz0tzl4ROjS8QG3dz0LTo-1795960429-1.2.1.1-SrI1AIzIS8a1GpRcAHGWy_dnve3dDTvBDzl3OUzSRxXwDiCCNu4XM21ecTDg40Blt4mg1uGC_UedDjx43uqKDmmcBqkEEwg9JQCfaLGg3Ys',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a62219caedd0c953',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed:', err));
+  });
+}
+</script>
+
+</body>
 </html>

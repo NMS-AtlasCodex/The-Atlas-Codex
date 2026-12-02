@@ -1,15 +1,24 @@
 {
-  "name": "Atlas Codex — NMS Companion",
+  "name": "Atlas Codex",
   "short_name": "Atlas Codex",
-  "description": "Offline companion for No Man's Sky (Cosmos 7.14): 331-entry Codex, Secrets field manuals, system Survey log, Fishing diary. Fan-made, unofficial.",
+  "description": "An unofficial offline field guide and personal discovery log for No Man’s Sky.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#060b12",
   "theme_color": "#060b12",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
